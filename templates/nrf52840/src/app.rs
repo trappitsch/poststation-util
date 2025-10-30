@@ -1,9 +1,12 @@
 //! A basic postcard-rpc/poststation-compatible application
 
 use crate::handlers::{get_led, set_led, sleep_handler, unique_id};
-use embassy_nrf::{gpio::Output, peripherals::USBD, usb::{self, vbus_detect::HardwareVbusDetect}};
+use embassy_nrf::{
+    gpio::Output,
+    usb::{self, vbus_detect::HardwareVbusDetect},
+};
 use embassy_sync::blocking_mutex::raw::ThreadModeRawMutex;
-use postcard_rpc::server::impls::embassy_usb_v0_4::{
+use postcard_rpc::server::impls::embassy_usb_v0_5::{
     dispatch_impl::{spawn_fn, WireRxBuf, WireRxImpl, WireSpawnImpl, WireStorage, WireTxImpl},
     PacketBuffers,
 };
@@ -12,9 +15,7 @@ use postcard_rpc::{
     server::{Server, SpawnContext},
 };
 use static_cell::ConstStaticCell;
-use template_icd::{
-    GetLedEndpoint, GetUniqueIdEndpoint, SetLedEndpoint, SleepEndpoint,
-};
+use template_icd::{GetLedEndpoint, GetUniqueIdEndpoint, SetLedEndpoint, SleepEndpoint};
 use template_icd::{ENDPOINT_LIST, TOPICS_IN_LIST, TOPICS_OUT_LIST};
 
 /// Context contains the data that we will pass (as a mutable reference)
@@ -48,7 +49,7 @@ pub struct TaskContext {
 
 /// This alias describes the type of driver we will need. In this case, we
 /// are using the embassy-usb driver with the nRF52840 USB peripheral
-pub type AppDriver = usb::Driver<'static, USBD, HardwareVbusDetect>;
+pub type AppDriver = usb::Driver<'static, HardwareVbusDetect>;
 /// Storage describes the things we need to keep as a static, so it can be shared
 /// with anyone who needs to send messages.
 ///
