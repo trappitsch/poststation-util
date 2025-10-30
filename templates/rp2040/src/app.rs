@@ -3,7 +3,7 @@
 use crate::handlers::{get_led, picoboot_reset, set_led, sleep_handler, unique_id};
 use embassy_rp::{gpio::Output, peripherals::USB, usb};
 use embassy_sync::blocking_mutex::raw::ThreadModeRawMutex;
-use postcard_rpc::server::impls::embassy_usb_v0_4::{
+use postcard_rpc::server::impls::embassy_usb_v0_5::{
     dispatch_impl::{spawn_fn, WireRxBuf, WireRxImpl, WireSpawnImpl, WireStorage, WireTxImpl},
     PacketBuffers,
 };

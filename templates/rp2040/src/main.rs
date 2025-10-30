@@ -4,10 +4,18 @@
 use app::AppTx;
 use defmt::info;
 use embassy_executor::Spawner;
-use embassy_rp::{bind_interrupts, gpio::{Level, Output}, peripherals::USB, usb};
+use embassy_rp::{
+    bind_interrupts,
+    gpio::{Level, Output},
+    peripherals::USB,
+    usb,
+};
 use embassy_time::{Duration, Instant, Ticker};
 use embassy_usb::{Config, UsbDevice};
-use postcard_rpc::{sender_fmt, server::{Dispatch, Sender, Server}};
+use postcard_rpc::{
+    sender_fmt,
+    server::{impls::embassy_usb_v0_5::USB_FS_MAX_PACKET_SIZE, Dispatch, Sender, Server},
+};
 use static_cell::StaticCell;
 
 bind_interrupts!(pub struct Irqs {
@@ -18,7 +26,6 @@ use {defmt_rtt as _, panic_probe as _};
 
 pub mod app;
 pub mod handlers;
-
 
 fn usb_config(serial: &'static str) -> Config<'static> {
     let mut config = Config::new(0x16c0, 0x27DD);
@@ -72,7 +79,12 @@ async fn main(spawner: Spawner) {
 
     let context = app::Context { unique_id, led };
 
-    let (device, tx_impl, rx_impl) = app::STORAGE.init_poststation(driver, config, pbufs.tx_buf.as_mut_slice());
+    let (device, tx_impl, rx_impl) = app::STORAGE.init_poststation(
+        driver,
+        config,
+        pbufs.tx_buf.as_mut_slice(),
+        USB_FS_MAX_PACKET_SIZE,
+    );
     let dispatcher = app::MyApp::new(context, spawner.into());
     let vkk = dispatcher.min_key_len();
     let mut server: app::AppServer = Server::new(
@@ -118,15 +130,18 @@ mod unique_id {
     use embassy_rp::{
         flash::{Blocking, Flash},
         peripherals::FLASH,
+        Peri,
     };
+
+    const FLASH_SIZE: usize = 2 * 1024 * 1024;
 
     /// This function retrieves the unique ID of the external flash memory.
     ///
     /// The RP2040 has no internal unique ID register, but most flash chips do,
     /// So we use that instead.
-    pub fn get_unique_id(flash: &mut FLASH) -> Option<u64> {
-        let mut flash: Flash<'_, FLASH, Blocking, { 16 * 1024 * 1024 }> =
-            Flash::new_blocking(flash);
+    pub fn get_unique_id(flash: &mut Peri<'_, FLASH>) -> Option<u64> {
+        let mut flash: Flash<'_, FLASH, Blocking, FLASH_SIZE> =
+            Flash::new_blocking(flash.reborrow());
         let mut id = [0u8; core::mem::size_of::<u64>()];
         flash.blocking_unique_id(&mut id).ok()?;
         Some(u64::from_be_bytes(id))

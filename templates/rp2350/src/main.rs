@@ -6,7 +6,6 @@ use defmt::info;
 use embassy_executor::Spawner;
 use embassy_rp::{
     bind_interrupts,
-    block::ImageDef,
     gpio::{Level, Output},
     peripherals::USB,
     usb,
@@ -15,7 +14,7 @@ use embassy_time::{Duration, Instant, Ticker};
 use embassy_usb::{Config, UsbDevice};
 use postcard_rpc::{
     sender_fmt,
-    server::{Dispatch, Sender, Server},
+    server::{impls::embassy_usb_v0_5::USB_FS_MAX_PACKET_SIZE, Dispatch, Sender, Server},
 };
 use static_cell::StaticCell;
 
@@ -95,8 +94,12 @@ async fn main(spawner: Spawner) {
 
     let context = app::Context { unique_id, led };
 
-    let (device, tx_impl, rx_impl) =
-        app::STORAGE.init_poststation(driver, config, pbufs.tx_buf.as_mut_slice());
+    let (device, tx_impl, rx_impl) = app::STORAGE.init_poststation(
+        driver,
+        config,
+        pbufs.tx_buf.as_mut_slice(),
+        USB_FS_MAX_PACKET_SIZE,
+    );
     let dispatcher = app::MyApp::new(context, spawner.into());
     let vkk = dispatcher.min_key_len();
     let mut server: app::AppServer = Server::new(

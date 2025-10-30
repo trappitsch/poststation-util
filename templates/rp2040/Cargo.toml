@@ -5,19 +5,19 @@ edition = "2021"
 
 [dependencies]
 cortex-m                = { version = "0.7.6", features = ["inline-asm"] }
-embassy-executor        = { version = "0.7.0", features = ["task-arena-size-32768", "arch-cortex-m", "executor-thread", "executor-interrupt", "defmt"] }
-embassy-rp              = { version = "0.3.1", features = ["rp2040", "defmt", "unstable-pac", "time-driver", "critical-section-impl"] }
-embassy-sync            = { version = "0.6.0", features = ["defmt"] }
-embassy-time            = { version = "0.4.0", features = ["defmt", "defmt-timestamp-uptime"] }
-embassy-usb             = { version = "0.4.0", features = ["defmt"] }
-panic-probe             = { version = "0.3",   features = ["print-defmt"] }
-postcard-rpc            = { version = "0.11.0",   features = ["embassy-usb-0_4-server"] }
-postcard                = { version = "1.1.0" }
-postcard-schema         = { version = "0.2.0", features = ["derive"] }
+embassy-executor        = { version = "0.9", features = ["arch-cortex-m", "executor-thread", "executor-interrupt", "defmt"] }
+embassy-rp              = { version = "0.8.0", features = ["rp2040", "defmt", "unstable-pac", "time-driver", "critical-section-impl"]}
+embassy-sync            = { version = "0.7", features = ["defmt"] }
+embassy-time            = { version = "0.5", features = ["defmt", "defmt-timestamp-uptime"] }
+embassy-usb             = { version = "0.5.0", features = ["defmt"] }
+panic-probe             = { version = "1",   features = ["print-defmt"] }
+postcard-rpc            = { version = "0.12",   features = ["embassy-usb-0_5-server"] }
+postcard                = { version = "1.1" }
+postcard-schema         = { version = "0.2", features = ["derive"] }
 portable-atomic         = { version = "1.6.0", features = ["critical-section"] }
 cortex-m-rt             = "0.7.0"
-defmt                   = "0.3"
-defmt-rtt               = "0.4"
+defmt                   = "1.0"
+defmt-rtt               = "1.0"
 static_cell             = "2.1"
 template-icd            = { path = "../icd" }
 
