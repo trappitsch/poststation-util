@@ -9,6 +9,7 @@ features = ["derive"]
 default-features = false
 
 [dependencies.postcard-rpc]
+path = "../../../postcard-rpc/source/postcard-rpc"
 version = "0.12"
 
 [dependencies.postcard-schema]

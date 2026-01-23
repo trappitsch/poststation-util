@@ -5,10 +5,7 @@ use app::AppTx;
 use defmt::info;
 use embassy_executor::Spawner;
 use embassy_rp::{
-    bind_interrupts,
-    gpio::{Level, Output},
-    peripherals::USB,
-    usb,
+    bind_interrupts, block::ImageDef, gpio::{Level, Output}, peripherals::USB, usb
 };
 use embassy_time::{Duration, Instant, Ticker};
 use embassy_usb::{Config, UsbDevice};

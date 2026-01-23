@@ -29,7 +29,8 @@ version = "1.0.133"
 optional = true
 
 [dependencies.postcard-rpc]
-version = "0.11.0"
+version = "0.12.1"
+path = "../../../postcard-rpc/source/postcard-rpc" # FIXME: remove path and use crates.io
 features = [
     "use-std",
 ]
